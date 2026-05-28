@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Prefix Battle</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#020617,#0f172a,#1e293b);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:420px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 0 25px rgba(56,189,248,0.3);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#38bdf8;
+    text-shadow:0 0 15px #38bdf8;
+}
+
+.stats{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+    font-size:18px;
+}
+
+.card{
+    background:rgba(255,255,255,0.06);
+    border-radius:18px;
+    padding:20px;
+    text-align:center;
+}
+
+.arrayBox{
+    margin-top:15px;
+    font-size:22px;
+    color:#facc15;
+    font-weight:bold;
+    word-wrap:break-word;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    margin-top:20px;
+    font-size:16px;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    margin-top:15px;
+    background:#38bdf8;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:scale(1.03);
+    box-shadow:0 0 20px #38bdf8;
+}
+
+.result{
+    margin-top:18px;
+    text-align:center;
+    font-size:18px;
+    min-height:30px;
+}
+
+.levelUp{
+    animation: glow 0.8s infinite alternate;
+}
+
+@keyframes glow{
+    from{
+        text-shadow:0 0 5px #22c55e;
+    }
+    to{
+        text-shadow:0 0 20px #22c55e;
+    }
+}
+
+.timer{
+    color:#fb7185;
+    font-weight:bold;
+}
+
+.footer{
+    margin-top:18px;
+    text-align:center;
+    font-size:13px;
+    opacity:0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚡ Aura Prefix Battle</h1>
+
+<div class="stats">
+    <div>🏆 <span id="score">0</span></div>
+    <div>📈 <span id="level">1</span></div>
+    <div class="timer">⏱️ <span id="time">30</span>s</div>
+</div>
+
+<div class="card">
+    <h2>Find Prefix Sum</h2>
+
+    <div class="arrayBox" id="array"></div>
+
+    <input 
+    type="text"
+    id="answer"
+    placeholder="Example: 2,5,9,15">
+
+    <button onclick="checkAnswer()">
+        Submit
+    </button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<div class="footer">
+    Aura Network Mini Game 🎮
+</div>
+
+</div>
+
+<script>
+
+let arr = [];
+let prefix = [];
+
+let score = 0;
+let level = 1;
+
+let timer;
+let timeLeft = 30;
+
+const scoreEl = document.getElementById("score");
+const levelEl = document.getElementById("level");
+const timeEl = document.getElementById("time");
+const arrayEl = document.getElementById("array");
+const resultEl = document.getElementById("result");
+
+function generateQuestion(){
+
+    arr = [];
+    prefix = [];
+
+    let size = level + 2;
+
+    for(let i=0;i<size;i++){
+        arr.push(Math.floor(Math.random()*9)+1);
+    }
+
+    let sum = 0;
+
+    for(let i=0;i<arr.length;i++){
+        sum += arr[i];
+        prefix.push(sum);
+    }
+
+    arrayEl.innerText = "[" + arr.join(", ") + "]";
+
+    document.getElementById("answer").value = "";
+
+    startTimer();
+}
+
+function startTimer(){
+
+    clearInterval(timer);
+
+    timeLeft = 30;
+
+    timeEl.innerText = timeLeft;
+
+    timer = setInterval(()=>{
+
+        timeLeft--;
+
+        timeEl.innerText = timeLeft;
+
+        if(timeLeft <= 5){
+            navigator.vibrate?.(100);
+        }
+
+        if(timeLeft <= 0){
+
+            clearInterval(timer);
+
+            wrongSound();
+
+            resultEl.innerHTML =
+            "⏰ Time Up!<br>Answer: " + prefix.join(", ");
+
+            setTimeout(()=>{
+                generateQuestion();
+            },2000);
+        }
+
+    },1000);
+}
+
+function checkAnswer(){
+
+    let userInput = document
+    .getElementById("answer")
+    .value
+    .split(",")
+    .map(x=>Number(x.trim()));
+
+    if(JSON.stringify(userInput) === JSON.stringify(prefix)){
+
+        correctSound();
+
+        navigator.vibrate?.([100,50,100]);
+
+        score += 10;
+
+        scoreEl.innerText = score;
+
+        resultEl.innerHTML = "✅ Correct! +10";
+
+        if(score % 30 === 0){
+
+            level++;
+
+            levelEl.innerText = level;
+
+            levelEl.classList.add("levelUp");
+
+            resultEl.innerHTML =
+            "🔥 LEVEL UP!<br>Now Level " + level;
+
+            setTimeout(()=>{
+                levelEl.classList.remove("levelUp");
+            },1500);
+        }
+
+    }else{
+
+        wrongSound();
+
+        navigator.vibrate?.(300);
+
+        resultEl.innerHTML =
+        "❌ Wrong!<br>Correct: " + prefix.join(", ");
+    }
+
+    clearInterval(timer);
+
+    setTimeout(()=>{
+        generateQuestion();
+    },2000);
+}
+
+function correctSound(){
+
+    let audio = new Audio(
+    "https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"
+    );
+
+    audio.play();
+}
+
+function wrongSound(){
+
+    let audio = new Audio(
+    "https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg"
+    );
+
+    audio.play();
+}
+
+generateQuestion();
+
+</script>
+
+</body>
+</html>
